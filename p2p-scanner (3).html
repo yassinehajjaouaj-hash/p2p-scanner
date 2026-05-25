@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Profit Scanner - Binance EUR/USDT</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e8eaed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ff87 0%, #60efff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #8b92a8;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            color: #8b92a8;
+            margin-bottom: 4px;
+        }
+
+        .input-group input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #e8eaed;
+            font-size: 14px;
+            width: 100px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: rgba(0, 255, 135, 0.5);
+        }
+
+        button {
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 255, 135, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff87 0%, #60efff 100%);
+            color: #0a0e27;
+        }
+
+        .btn-auto {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #8b92a8;
+        }
+
+        .btn-auto.active {
+            background: rgba(0, 255, 135, 0.1);
+            border-color: #00ff87;
+            color: #00ff87;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-card.best {
+            background: rgba(0, 255, 135, 0.05);
+            border: 1px solid rgba(0, 255, 135, 0.2);
+        }
+
+        .stat-card.avg {
+            background: rgba(96, 239, 255, 0.05);
+            border: 1px solid rgba(96, 239, 255, 0.2);
+        }
+
+        .stat-card.count {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #8b92a8;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .stat-value.green { color: #00ff87; }
+        .stat-value.cyan { color: #60efff; }
+        .stat-value.white { color: #e8eaed; }
+
+        .stat-sub {
+            font-size: 12px;
+            color: #8b92a8;
+            margin-top: 4px;
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            color: #8b92a8;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        td {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        tbody tr.highlight {
+            background: rgba(0, 255, 135, 0.03);
+        }
+
+        .profit-value {
+            font-weight: 700;
+            color: #00ff87;
+            font-size: 16px;
+        }
+
+        .profit-percent {
+            font-size: 11px;
+            color: #8b92a8;
+        }
+
+        .merchant-name {
+            color: #e8eaed;
+        }
+
+        .merchant-stats {
+            font-size: 11px;
+            color: #8b92a8;
+        }
+
+        .price-buy {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .price-sell {
+            color: #00ff87;
+            font-weight: 600;
+        }
+
+        .spread {
+            color: #60efff;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 60px 20px;
+            text-align: center;
+            color: #8b92a8;
+        }
+
+        .info-box {
+            background: rgba(96, 239, 255, 0.05);
+            border: 1px solid rgba(96, 239, 255, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #8b92a8;
+        }
+
+        .info-box strong {
+            color: #60efff;
+        }
+
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .last-update {
+            font-size: 11px;
+            color: #8b92a8;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .controls {
+                width: 100%;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th, td {
+                padding: 12px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div>
+                    <h1>P2P PROFIT SCANNER</h1>
+                    <p class="subtitle" id="pairInfo">Binance EUR/USDT • Bank Transfer • Max Profit Strategy</p>
+                </div>
+                
+                <div class="controls">
+                    <div class="input-group">
+                        <label>FIAT CURRENCY</label>
+                        <select id="fiatSelect" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 8px 12px; color: #e8eaed; font-size: 14px; font-family: 'JetBrains Mono', monospace; width: 100px;">
+                            <option value="EUR">EUR (€)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="TRY">TRY (₺)</option>
+                            <option value="RUB">RUB (₽)</option>
+                            <option value="UAH">UAH (₴)</option>
+                            <option value="AED">AED (د.إ)</option>
+                            <option value="ARS">ARS ($)</option>
+                            <option value="BRL">BRL (R$)</option>
+                            <option value="VND">VND (₫)</option>
+                            <option value="INR">INR (₹)</option>
+                            <option value="NGN">NGN (₦)</option>
+                            <option value="PLN">PLN (zł)</option>
+                            <option value="RON">RON (lei)</option>
+                            <option value="KZT">KZT (₸)</option>
+                            <option value="MAD">MAD (DH)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>CRYPTO ASSET</label>
+                        <select id="assetSelect" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 8px 12px; color: #e8eaed; font-size: 14px; font-family: 'JetBrains Mono', monospace; width: 100px;">
+                            <option value="USDT">USDT</option>
+                            <option value="BTC">BTC</option>
+                            <option value="BUSD">BUSD</option>
+                            <option value="BNB">BNB</option>
+                            <option value="ETH">ETH</option>
+                            <option value="SHIB">SHIB</option>
+                            <option value="DAI">DAI</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>PAYMENT METHOD</label>
+                        <select id="paymentSelect" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 8px 12px; color: #e8eaed; font-size: 14px; font-family: 'JetBrains Mono', monospace; width: 140px;">
+                            <option value="BANK">Bank Transfer</option>
+                            <option value="">All Methods</option>
+                            <option value="Wise">Wise</option>
+                            <option value="Revolut">Revolut</option>
+                            <option value="PayPal">PayPal</option>
+                            <option value="Payeer">Payeer</option>
+                            <option value="Skrill">Skrill</option>
+                            <option value="Neteller">Neteller</option>
+                            <option value="advcash">Advcash</option>
+                            <option value="WebMoney">WebMoney</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>MIN SPREAD %</label>
+                        <input type="number" id="minSpread" value="0" step="0.1" min="0" max="10" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 8px 12px; color: #e8eaed; font-size: 14px; width: 80px; font-family: 'JetBrains Mono', monospace;">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>CAPITAL</label>
+                        <input type="number" id="capitalInput" value="500" style="width: 90px;">
+                    </div>
+                    
+                    <button class="btn-auto" id="autoBtn">AUTO OFF</button>
+                    <button class="btn-primary" id="scanBtn">
+                        <span id="scanText">🔍 SCAN</span>
+                    </button>
+                </div>
+            </div>
+            
+            <p class="last-update" id="lastUpdate"></p>
+        </div>
+
+        <div id="statsContainer" style="display: none;">
+            <div class="stats">
+                <div class="stat-card best">
+                    <div class="stat-label">BEST OPPORTUNITY</div>
+                    <div class="stat-value green" id="bestProfit">-</div>
+                    <div class="stat-sub" id="bestAmount">-</div>
+                </div>
+
+                <div class="stat-card avg">
+                    <div class="stat-label">AVG TOP 3</div>
+                    <div class="stat-value cyan" id="avgProfit">-</div>
+                    <div class="stat-sub">spread average</div>
+                </div>
+
+                <div class="stat-card count">
+                    <div class="stat-label">OPPORTUNITIES</div>
+                    <div class="stat-value white" id="oppCount">-</div>
+                    <div class="stat-sub">active spreads</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tableContainer"></div>
+
+        <div class="info-box">
+            <strong>💡 How to use:</strong> This tool finds arbitrage opportunities by comparing buy and sell prices. 
+            Best opportunities are at the top. Check merchant reputation (orders & completion rate) before trading. 
+            <span id="capitalDisplay">Capital: €500</span> • Payment: Bank Transfer • Fees: 0% on Binance P2P for maker orders
+        </div>
+    </div>
+
+    <script>
+        let autoRefresh = false;
+        let autoInterval = null;
+        let opportunities = [];
+
+        const capitalInput = document.getElementById('capitalInput');
+        const minSpread = document.getElementById('minSpread');
+        const fiatSelect = document.getElementById('fiatSelect');
+        const assetSelect = document.getElementById('assetSelect');
+        const paymentSelect = document.getElementById('paymentSelect');
+        const autoBtn = document.getElementById('autoBtn');
+        const scanBtn = document.getElementById('scanBtn');
+        const scanText = document.getElementById('scanText');
+        const lastUpdate = document.getElementById('lastUpdate');
+        const pairInfo = document.getElementById('pairInfo');
+        const statsContainer = document.getElementById('statsContainer');
+        const tableContainer = document.getElementById('tableContainer');
+        const capitalDisplay = document.getElementById('capitalDisplay');
+
+        // Update displays when selections change
+        function updateDisplays() {
+            const fiat = fiatSelect.value;
+            const asset = assetSelect.value;
+            const payment = paymentSelect.options[paymentSelect.selectedIndex].text;
+            
+            pairInfo.textContent = `Binance ${fiat}/${asset} • ${payment} • Max Profit Strategy`;
+            capitalDisplay.innerHTML = `Capital: ${getCurrencySymbol(fiat)}${capitalInput.value} • Payment: ${payment} • Fees: 0% on Binance P2P for maker orders`;
+        }
+
+        function getCurrencySymbol(fiat) {
+            const symbols = {
+                'EUR': '€', 'USD': '$', 'GBP': '£', 'TRY': '₺', 'RUB': '₽',
+                'UAH': '₴', 'AED': 'د.إ', 'ARS': '$', 'BRL': 'R$', 'VND': '₫',
+                'INR': '₹', 'NGN': '₦', 'PLN': 'zł', 'RON': 'lei', 'KZT': '₸', 'MAD': 'DH'
+            };
+            return symbols[fiat] || fiat + ' ';
+        }
+
+        capitalInput.addEventListener('change', updateDisplays);
+        minSpread.addEventListener('change', () => {
+            updateDisplays();
+            // Recalculate with new filter if we have data
+            if (opportunities.length > 0) {
+                scanMarket();
+            }
+        });
+        fiatSelect.addEventListener('change', updateDisplays);
+        assetSelect.addEventListener('change', updateDisplays);
+        paymentSelect.addEventListener('change', updateDisplays);
+
+        // Auto refresh toggle
+        autoBtn.addEventListener('click', () => {
+            autoRefresh = !autoRefresh;
+            autoBtn.textContent = autoRefresh ? 'AUTO ON' : 'AUTO OFF';
+            autoBtn.classList.toggle('active', autoRefresh);
+            
+            if (autoRefresh) {
+                autoInterval = setInterval(scanMarket, 30000);
+            } else if (autoInterval) {
+                clearInterval(autoInterval);
+            }
+        });
+
+        // Scan button
+        scanBtn.addEventListener('click', scanMarket);
+
+        async function fetchP2PData(tradeType) {
+            try {
+                const fiat = fiatSelect.value;
+                const asset = assetSelect.value;
+                const payment = paymentSelect.value;
+                
+                // Build payTypes array
+                const payTypes = payment ? [payment] : [];
+
+                console.log(`Fetching ${tradeType} data for ${fiat}/${asset} with payment: ${payment || 'ALL'}`);
+
+                const response = await fetch('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        page: 1,
+                        rows: 50,
+                        payTypes: payTypes,
+                        asset: asset,
+                        tradeType: tradeType,
+                        fiat: fiat,
+                        publisherType: null,
+                        merchantCheck: false
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log(`${tradeType} response:`, data);
+                
+                if (!data.data || data.data.length === 0) {
+                    console.warn(`No ${tradeType} data returned for ${fiat}/${asset}`);
+                }
+                
+                return data.data || [];
+            } catch (error) {
+                console.error('Error fetching P2P data:', error);
+                showError(`API Error: ${error.message}`);
+                return [];
+            }
+        }
+
+        function showError(message) {
+            tableContainer.innerHTML = `
+                <div class="empty-state" style="background: rgba(255, 107, 107, 0.1); border-color: rgba(255, 107, 107, 0.3);">
+                    <p style="color: #ff6b6b; font-weight: 600;">⚠️ ${message}</p>
+                    <p style="color: #8b92a8; font-size: 11px; margin-top: 8px;">
+                        Try: Different currency pair, different payment method, or check your internet connection
+                    </p>
+                </div>
+            `;
+        }
+
+        function calculateOpportunities(buyData, sellData) {
+            if (!buyData.length || !sellData.length) return [];
+
+            const capital = parseFloat(capitalInput.value);
+            const minSpreadValue = parseFloat(minSpread.value) || 0;
+            const opps = [];
+
+            // Check top 10 buy vs top 10 sell for more combinations
+            buyData.slice(0, 10).forEach(buy => {
+                sellData.slice(0, 10).forEach(sell => {
+                    const buyPrice = parseFloat(buy.adv.price);
+                    const sellPrice = parseFloat(sell.adv.price);
+                    
+                    const spread = ((sellPrice - buyPrice) / buyPrice) * 100;
+                    const cryptoAmount = capital / buyPrice;
+                    const sellRevenue = cryptoAmount * sellPrice;
+                    const profit = sellRevenue - capital;
+                    const profitPercent = (profit / capital) * 100;
+
+                    // Filter by minimum spread setting
+                    if (spread >= minSpreadValue) {
+                        opps.push({
+                            buyMerchant: buy.advertiser.nickName,
+                            buyPrice: buyPrice,
+                            buyLimit: `${buy.adv.minSingleTransAmount}-${buy.adv.dynamicMaxSingleTransAmount}`,
+                            buyOrders: buy.advertiser.monthOrderCount,
+                            buyCompletion: buy.advertiser.monthFinishRate,
+                            
+                            sellMerchant: sell.advertiser.nickName,
+                            sellPrice: sellPrice,
+                            sellLimit: `${sell.adv.minSingleTransAmount}-${sell.adv.dynamicMaxSingleTransAmount}`,
+                            sellOrders: sell.advertiser.monthOrderCount,
+                            sellCompletion: sell.advertiser.monthFinishRate,
+                            
+                            spread: spread,
+                            cryptoAmount: cryptoAmount,
+                            profit: profit,
+                            profitPercent: profitPercent
+                        });
+                    }
+                });
+            });
+
+            // Sort by profit percent and return top 30 (or all if less)
+            return opps.sort((a, b) => b.profitPercent - a.profitPercent).slice(0, 30);
+        }
+
+        async function scanMarket() {
+            scanBtn.disabled = true;
+            scanText.innerHTML = '<span class="loading">🔄</span> SCANNING...';
+            statsContainer.style.display = 'none';
+            
+            // Show loading state
+            tableContainer.innerHTML = `
+                <div class="empty-state">
+                    <p style="color: #60efff;">🔍 Scanning Binance P2P market...</p>
+                    <p style="color: #8b92a8; font-size: 11px; margin-top: 8px;">
+                        Fetching ${fiatSelect.value}/${assetSelect.value} rates...
+                    </p>
+                </div>
+            `;
+
+            try {
+                console.log('Starting market scan...');
+                
+                const [buyData, sellData] = await Promise.all([
+                    fetchP2PData('BUY'),
+                    fetchP2PData('SELL')
+                ]);
+
+                console.log(`Received ${buyData.length} buy orders and ${sellData.length} sell orders`);
+
+                if (buyData.length === 0 || sellData.length === 0) {
+                    tableContainer.innerHTML = `
+                        <div class="empty-state">
+                            <p style="color: #ff6b6b;">⚠️ No market data available</p>
+                            <p style="color: #8b92a8; font-size: 11px; margin-top: 8px;">
+                                Buy orders: ${buyData.length} | Sell orders: ${sellData.length}<br>
+                                Try: Different currency, different asset, or "All Methods" for payment
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                opportunities = calculateOpportunities(buyData, sellData);
+                console.log(`Found ${opportunities.length} opportunities`);
+                
+                updateStats();
+                updateTable();
+                
+                const now = new Date();
+                lastUpdate.textContent = `Last update: ${now.toLocaleTimeString()} • Found ${opportunities.length} opportunities`;
+                
+                if (opportunities.length === 0) {
+                    tableContainer.innerHTML = `
+                        <div class="empty-state">
+                            <p style="color: #8b92a8;">No profitable opportunities found</p>
+                            <p style="color: #8b92a8; font-size: 11px; margin-top: 8px;">
+                                Market has ${buyData.length} buyers and ${sellData.length} sellers<br>
+                                Try: Lower MIN SPREAD to 0%, try "All Methods", or different currency pair
+                            </p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error scanning market:', error);
+                showError(`Scan failed: ${error.message}`);
+            } finally {
+                scanBtn.disabled = false;
+                scanText.textContent = '🔍 SCAN';
+            }
+        }
+
+        function updateStats() {
+            if (opportunities.length > 0) {
+                statsContainer.style.display = 'block';
+                
+                const best = opportunities[0];
+                const symbol = getCurrencySymbol(fiatSelect.value);
+                document.getElementById('bestProfit').textContent = `${best.profitPercent.toFixed(2)}%`;
+                document.getElementById('bestAmount').textContent = `${symbol}${best.profit.toFixed(2)} profit`;
+                
+                const avgTop3 = opportunities.slice(0, 3).reduce((sum, o) => sum + o.profitPercent, 0) / Math.min(3, opportunities.length);
+                document.getElementById('avgProfit').textContent = `${avgTop3.toFixed(2)}%`;
+                
+                document.getElementById('oppCount').textContent = opportunities.length;
+            } else {
+                statsContainer.style.display = 'none';
+            }
+        }
+
+        function updateTable() {
+            const asset = assetSelect.value;
+            const symbol = getCurrencySymbol(fiatSelect.value);
+            
+            if (opportunities.length === 0) {
+                tableContainer.innerHTML = `
+                    <div class="empty-state">
+                        <p style="font-size: 18px; margin-bottom: 12px;">👆 Click SCAN button to start</p>
+                        <p style="color: #8b92a8; font-size: 12px;">
+                            1. Select your currency pair (EUR/USDT is selected)<br>
+                            2. Set MIN SPREAD to 0% to see all opportunities<br>
+                            3. Click the green SCAN button<br><br>
+                            <strong style="color: #60efff;">Open browser console (F12) to see technical details</strong>
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>PROFIT</th>
+                                <th>SPREAD</th>
+                                <th>BUY FROM</th>
+                                <th>BUY PRICE</th>
+                                <th>SELL TO</th>
+                                <th>SELL PRICE</th>
+                                <th>${asset}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            opportunities.forEach((opp, idx) => {
+                html += `
+                    <tr class="${idx === 0 ? 'highlight' : ''}">
+                        <td style="color: #8b92a8;">${idx === 0 ? '⭐ ' : ''}${idx + 1}</td>
+                        <td>
+                            <div class="profit-value">${symbol}${opp.profit.toFixed(2)}</div>
+                            <div class="profit-percent">${opp.profitPercent.toFixed(2)}%</div>
+                        </td>
+                        <td class="spread">${opp.spread.toFixed(2)}%</td>
+                        <td>
+                            <div class="merchant-name">${opp.buyMerchant}</div>
+                            <div class="merchant-stats">${opp.buyOrders} orders • ${(opp.buyCompletion * 100).toFixed(0)}%</div>
+                        </td>
+                        <td class="price-buy">${symbol}${opp.buyPrice.toFixed(4)}</td>
+                        <td>
+                            <div class="merchant-name">${opp.sellMerchant}</div>
+                            <div class="merchant-stats">${opp.sellOrders} orders • ${(opp.sellCompletion * 100).toFixed(0)}%</div>
+                        </td>
+                        <td class="price-sell">${symbol}${opp.sellPrice.toFixed(4)}</td>
+                        <td style="color: #8b92a8;">${opp.cryptoAmount.toFixed(asset === 'BTC' ? 6 : 2)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            tableContainer.innerHTML = html;
+        }
+
+        // Initial setup
+        updateDisplays();
+        updateTable();
+    </script>
+</body>
+</html>
